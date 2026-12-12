@@ -1,0 +1,18 @@
+{
+  "name": "Vencimientos por Dominio",
+  "short_name": "Vencimientos",
+  "description": "Carga rápida de vencimientos y fotos por dominio vehicular.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#006DCA",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

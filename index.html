@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#006DCA" />
+  <meta name="description" content="Formulario móvil para cargar fechas de vencimiento y fotos adjuntas por dominio vehicular." />
+  <title>Vencimientos por Dominio</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="brand-stripe" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="./assets/icon.svg" alt="" class="brand-logo" aria-hidden="true" />
+        <span class="brand-title">Vencimientos</span>
+      </div>
+
+      <div id="session-pill" class="session-pill hidden" aria-live="polite">
+        <span class="session-pill-text" id="session-dominio-text"></span>
+        <button type="button" id="btn-change-dominio" class="btn-change-dominio">Cambiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== PASO 1: INGRESAR DOMINIO ==================== -->
+    <section id="view-dominio" class="card dominio-card" aria-labelledby="dominio-heading">
+      <div class="card-icon-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2.5"></rect>
+          <path d="M6 12h12"></path>
+          <circle cx="6.5" cy="18" r="1.5"></circle>
+          <circle cx="17.5" cy="18" r="1.5"></circle>
+        </svg>
+      </div>
+
+      <div class="card-header">
+        <span class="card-eyebrow">Control de Flota</span>
+        <h1 id="dominio-heading" class="card-title">Ingresar Dominio</h1>
+        <p class="card-desc">Escribí la patente del vehículo para cargar vencimientos y adjuntar fotos.</p>
+      </div>
+
+      <div id="config-notice" class="alert alert-info hidden" role="status">
+        Falta configurar <code>APPS_SCRIPT_URL</code> en <code>js/config.js</code>. Podés probar el formulario en vista previa, pero para guardar necesitarás pegar tu URL de Apps Script.
+      </div>
+
+      <div id="dominio-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="dominio-form" novalidate>
+        <div class="field">
+          <label for="input-dominio" class="field-label">
+            <span>Dominio / Patente</span>
+            <span class="field-optional">Sin espacios</span>
+          </label>
+          <input
+            id="input-dominio"
+            name="dominio"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="go"
+            maxlength="12"
+            placeholder="Ej: AB123CD"
+            class="input input-dominio"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-continue" class="btn btn-primary">
+          <span id="btn-continue-label">Continuar</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== PASO 2: VENCIMIENTOS Y FOTOS ==================== -->
+    <section id="view-form" class="card card-banner-layout hidden" aria-labelledby="form-heading">
+      <div class="section-banner">
+        <span class="section-badge">Dominio Activo</span>
+        <h2 id="banner-dominio" class="section-title-lg">—</h2>
+        <p id="form-heading" class="section-subtitle">Cargá únicamente las fechas que necesites actualizar.</p>
+        <div class="section-context-chip" id="dominio-status-chip">Dominio nuevo</div>
+      </div>
+
+      <div class="card-body">
+        <div id="form-warning" class="alert alert-warn hidden" role="status"></div>
+        <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="vencimientos-form" novalidate>
+          <div class="section-block">
+            <div class="section-head">
+              <h3 class="section-title">Fechas de vencimiento</h3>
+              <p class="section-hint">Todos los campos son opcionales. Si no cargás una fecha, podés seguir igual.</p>
+            </div>
+
+            <div id="dates-list" class="dates-list">
+              <div class="date-item" data-field-row="rto">
+                <div class="date-item-top">
+                  <label for="date-rto" class="date-label">RTO</label>
+                  <span class="status-pill empty" data-status-for="rto">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-rto" type="date" class="input date-input" data-field="rto" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="rto" aria-label="Borrar fecha RTO" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="senasa">
+                <div class="date-item-top">
+                  <label for="date-senasa" class="date-label">SENASA</label>
+                  <span class="status-pill empty" data-status-for="senasa">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-senasa" type="date" class="input date-input" data-field="senasa" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="senasa" aria-label="Borrar fecha SENASA" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="matafuego">
+                <div class="date-item-top">
+                  <label for="date-matafuego" class="date-label">Matafuego</label>
+                  <span class="status-pill empty" data-status-for="matafuego">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-matafuego" type="date" class="input date-input" data-field="matafuego" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="matafuego" aria-label="Borrar fecha Matafuego" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="sust_alimenticia">
+                <div class="date-item-top">
+                  <label for="date-sust_alimenticia" class="date-label">Sust. Alimenticia</label>
+                  <span class="status-pill empty" data-status-for="sust_alimenticia">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-sust_alimenticia" type="date" class="input date-input" data-field="sust_alimenticia" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="sust_alimenticia" aria-label="Borrar fecha Sust. Alimenticia" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="reba">
+                <div class="date-item-top">
+                  <label for="date-reba" class="date-label">REBA</label>
+                  <span class="status-pill empty" data-status-for="reba">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-reba" type="date" class="input date-input" data-field="reba" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="reba" aria-label="Borrar fecha REBA" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="canuelas">
+                <div class="date-item-top">
+                  <label for="date-canuelas" class="date-label">Cañuelas</label>
+                  <span class="status-pill empty" data-status-for="canuelas">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-canuelas" type="date" class="input date-input" data-field="canuelas" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="canuelas" aria-label="Borrar fecha Cañuelas" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="f_varela">
+                <div class="date-item-top">
+                  <label for="date-f_varela" class="date-label">F. Varela</label>
+                  <span class="status-pill empty" data-status-for="f_varela">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-f_varela" type="date" class="input date-input" data-field="f_varela" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="f_varela" aria-label="Borrar fecha F. Varela" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+
+              <div class="date-item" data-field-row="berazategui">
+                <div class="date-item-top">
+                  <label for="date-berazategui" class="date-label">Berazategui</label>
+                  <span class="status-pill empty" data-status-for="berazategui">Sin cargar</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input id="date-berazategui" type="date" class="input date-input" data-field="berazategui" />
+                  <button type="button" class="btn-clear-date hidden" data-clear="berazategui" aria-label="Borrar fecha Berazategui" title="Borrar fecha">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block photos-section">
+            <div class="photos-head-row">
+              <div>
+                <h3 class="section-title">Fotos adjuntas <span class="optional-tag">(opcional)</span></h3>
+                <p class="section-hint">Se guardan en Drive y se adjuntan como enlaces en el Google Sheet.</p>
+              </div>
+              <span id="photos-count" class="photos-count-badge">0 fotos</span>
+            </div>
+
+            <div class="photo-actions-grid">
+              <button type="button" id="btn-camera" class="photo-action-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>Sacar foto</span>
+              </button>
+
+              <button type="button" id="btn-gallery" class="photo-action-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Elegir de galería</span>
+              </button>
+            </div>
+
+            <input type="file" id="input-camera" class="sr-only" accept="image/*" capture="environment" />
+            <input type="file" id="input-gallery" class="sr-only" accept="image/*" multiple />
+
+            <div id="photos-preview-list" class="photos-preview-list hidden"></div>
+          </div>
+
+          <div class="actions-single">
+            <button type="submit" id="btn-submit" class="btn btn-primary">
+              <span id="btn-submit-label">Guardar en Google Sheets</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 3: CONFIRMACIÓN ==================== -->
+    <section id="view-success" class="card success-view hidden" aria-labelledby="success-heading">
+      <div class="success-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+
+      <h2 id="success-heading" class="card-title">¡Datos guardados!</h2>
+      <p class="card-desc">La información quedó registrada por dominio en Google Sheets.</p>
+
+      <div id="done-dominio" class="dominio-badge">—</div>
+
+      <div class="summary-box">
+        <p class="summary-title">Resumen del envío</p>
+        <ul class="summary-list">
+          <li><span>Fechas cargadas / actualizadas</span><strong id="done-dates">—</strong></li>
+          <li><span>Fotos adjuntas</span><strong id="done-photos">—</strong></li>
+          <li><span>Fecha y hora</span><strong id="done-time">—</strong></li>
+        </ul>
+      </div>
+
+      <div class="success-actions">
+        <a id="done-folder-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">
+          Abrir carpeta en Drive
+        </a>
+        <button type="button" id="btn-new-dominio" class="btn btn-primary">
+          Cargar otro dominio
+        </button>
+        <button type="button" id="btn-edit-same" class="btn btn-secondary">
+          Seguir editando este dominio
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/image-compressor.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
